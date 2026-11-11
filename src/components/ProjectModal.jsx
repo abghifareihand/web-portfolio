@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   X,
-  ExternalLink,
   CheckCircle2,
   Cpu,
   ShieldAlert,
@@ -304,17 +303,6 @@ export default function ProjectModal({ project, initialTab = 'details', onClose 
           {/* Action Footer */}
           <div className="project-actions" style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border-subtle)' }}>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-              {project.liveDemo && (
-                <a
-                  href={project.liveDemo}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-primary btn-sm"
-                >
-                  <span>Live Demo</span>
-                  <ExternalLink size={14} />
-                </a>
-              )}
               {project.github ? (
                 <a
                   href={project.github}

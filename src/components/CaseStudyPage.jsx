@@ -6,7 +6,6 @@ import {
   Layers, 
   Tag, 
   Lock, 
-  ExternalLink, 
   Maximize2, 
   Link2 
 } from 'lucide-react';
@@ -149,21 +148,6 @@ export default function CaseStudyPage({ project, onBack, onOpenLightbox }) {
                     <Lock size={15} />
                     <span>{t('caseStudy.privateCode')}</span>
                   </div>
-                )}
-
-                {project.liveDemo && project.liveDemo !== '#' && (
-                  <a 
-                    href={project.liveDemo} 
-                    target="_blank" 
-                    rel="noreferrer" 
-                    className="sidebar-link-btn"
-                  >
-                    <div className="link-left">
-                      <ExternalLink size={16} />
-                      <span>{t('caseStudy.livePreview')}</span>
-                    </div>
-                    <ArrowRight size={15} />
-                  </a>
                 )}
               </div>
             </div>

@@ -5,8 +5,7 @@ import {
   FilterX, 
   Eye, 
   ArrowUpRight,
-  ArrowUpDown,
-  ExternalLink 
+  ArrowUpDown
 } from 'lucide-react';
 import { getProjectCategories, getProjectsData } from '../data/portfolioData';
 import { useLanguage } from '../context/LanguageContext';
@@ -146,10 +145,7 @@ export default function ProjectsSection({ onOpenSpecs, onOpenCaseStudy }) {
 
         {/* Projects Grid (GAMBAR 1) */}
         <div className="projects-grid">
-          {filteredProjects.map((project) => {
-            const hasLiveDemo = Boolean(project.liveDemo && project.liveDemo !== '#' && project.liveDemo.trim() !== '');
-
-            return (
+          {filteredProjects.map((project) => (
               <article key={project.id} className="project-card modern-project-card">
                 {/* Card Cover Image with Badges */}
                 <div 
@@ -168,20 +164,6 @@ export default function ProjectsSection({ onOpenSpecs, onOpenCaseStudy }) {
                   <div className="card-top-badges">
                     <span className="card-badge-category">{project.categoryLabel}</span>
                     <div className="card-top-badges-right">
-                      {hasLiveDemo && (
-                        <a 
-                          href={project.liveDemo}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="card-badge-live"
-                          onClick={(e) => e.stopPropagation()}
-                          title="Open Live Web Application"
-                        >
-                          <span className="live-pulse-dot" />
-                          <span>LIVE DEMO</span>
-                          <ExternalLink size={11} />
-                        </a>
-                      )}
                       <span className="card-badge-year">{project.year}</span>
                     </div>
                   </div>
@@ -215,28 +197,15 @@ export default function ProjectsSection({ onOpenSpecs, onOpenCaseStudy }) {
 
                 {/* Card Action Buttons (GAMBAR 1 FOOTER) */}
                 <div className="card-footer-actions">
-                  {hasLiveDemo ? (
-                    <a
-                      href={project.liveDemo}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="card-action-btn live-demo-action-btn"
-                      title={t('projects.btnLiveDemo') || "LIVE DEMO"}
-                    >
-                      <ExternalLink size={14} />
-                      <span>{t('projects.btnLiveDemo') || "LIVE DEMO"}</span>
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      className="card-action-btn specs-preview-btn"
-                      onClick={() => onOpenSpecs(project)}
-                      title={t('projects.btnPreview')}
-                    >
-                      <Eye size={15} />
-                      <span>{t('projects.btnPreview')}</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="card-action-btn specs-preview-btn"
+                    onClick={() => onOpenSpecs(project)}
+                    title={t('projects.btnPreview')}
+                  >
+                    <Eye size={15} />
+                    <span>{t('projects.btnPreview')}</span>
+                  </button>
 
                   <button
                     type="button"
@@ -249,8 +218,7 @@ export default function ProjectsSection({ onOpenSpecs, onOpenCaseStudy }) {
                   </button>
                 </div>
               </article>
-            );
-          })}
+          ))}
         </div>
       </div>
     </section>

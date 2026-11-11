@@ -8,7 +8,7 @@ export const personalDataI18n = {
   en: {
     name: "Abghi Fareihan Desailie",
     nickname: "Abghi",
-    handle: "abghifareihan.com",
+    handle: "abghifareihan.my.id",
     role: "Mobile Developer (Flutter)",
     tagline: "Crafting fluid, high-performance cross-platform mobile apps with end-to-end backend integration.",
     location: "Jakarta Selatan, Indonesia",
@@ -34,7 +34,7 @@ export const personalDataI18n = {
   id: {
     name: "Abghi Fareihan Desailie",
     nickname: "Abghi",
-    handle: "abghifareihan.com",
+    handle: "abghifareihan.my.id",
     role: "Mobile Developer (Flutter)",
     tagline: "Membangun aplikasi mobile cross-platform yang fluid dan berperforma tinggi dengan integrasi backend end-to-end.",
     location: "Jakarta Selatan, Indonesia",
@@ -236,7 +236,7 @@ const rawProjectsData = [
       ]
     },
     github: "#",
-    liveDemo: "https://hris.abghifareihan.com"
+    liveDemo: null
   },
   {
     id: "fondaco-app",
@@ -327,7 +327,7 @@ const rawProjectsData = [
       ]
     },
     github: "#",
-    liveDemo: "#"
+    liveDemo: null
   },
   {
     id: "quickmark-app",
@@ -415,7 +415,7 @@ const rawProjectsData = [
       ]
     },
     github: "#",
-    liveDemo: "#"
+    liveDemo: null
   },
   {
     id: "pion-app",
@@ -507,7 +507,7 @@ const rawProjectsData = [
       ]
     },
     github: "#",
-    liveDemo: "https://pion.abghifareihan.com"
+    liveDemo: null
   },
   {
     id: "sales-inventory-app",
@@ -597,7 +597,7 @@ const rawProjectsData = [
       ]
     },
     github: "#",
-    liveDemo: "https://sales.abghifareihan.com"
+    liveDemo: null
   },
   {
     id: "rekalaba-ppob",
@@ -688,7 +688,7 @@ const rawProjectsData = [
       ]
     },
     github: "#",
-    liveDemo: "#"
+    liveDemo: null
   },
   // {
   //   id: "dual-screen-pos",
@@ -865,7 +865,7 @@ const rawProjectsData = [
       ]
     },
     github: "#",
-    liveDemo: "https://absensi.abghifareihan.com"
+    liveDemo: null
   },
   {
     id: "nuset-app",
@@ -953,7 +953,7 @@ const rawProjectsData = [
       ]
     },
     github: "#",
-    liveDemo: "#"
+    liveDemo: null
   },
   {
     id: "overtime-app",
@@ -1041,7 +1041,7 @@ const rawProjectsData = [
       ]
     },
     github: "#",
-    liveDemo: "#"
+    liveDemo: null
   }
 
 ];
