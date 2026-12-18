@@ -1575,7 +1575,7 @@
    -------------------------------------------------------------------------- */
 .footer {
   padding: 24px 0;
-  background: var(--bg-base);
+  background: transparent;
   font-size: 0.84rem;
   color: var(--text-muted);
 }
