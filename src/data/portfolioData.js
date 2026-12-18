@@ -1250,7 +1250,40 @@ export const educationData = getEducationData('en');
  * }
  * ============================================================================
  */
-const rawCertificatesData = [];
+const rawCertificatesData = [
+  {
+    id: "perhutani-magenta",
+    title: "Perum Perhutani — Programmer Mobile",
+    issuer: "Perum Perhutani",
+    image: "/sertif/perhutani/perhutani-preview.png",
+    pdfUrl: "/sertif/perhutani/perhutani.pdf",
+    credentialUrl: "https://magentaku.id/?nomor_sertifikat=00012%252FMAGENTA%252FFHCI01%252F2%252F24"
+  },
+  {
+    id: "alterra-msib-flutter",
+    title: "Alterra Indonesia — Mastering Flutter",
+    issuer: "Alterra Indonesia",
+    image: "/sertif/alterra/alterra-preview.png",
+    pdfUrl: "/sertif/alterra/alterra.pdf",
+    credentialUrl: null
+  },
+  {
+    id: "dicoding-dart",
+    title: "Dicoding Indonesia — Memulai Pemrograman dengan Dart",
+    issuer: "Dicoding Indonesia",
+    image: "/sertif/dicoding/dicoding-dart-preview.png",
+    pdfUrl: "/sertif/dicoding/dicoding-dart.pdf",
+    credentialUrl: "https://www.dicoding.com/certificates/MRZMDDVV3ZYQ"
+  },
+  {
+    id: "dicoding-solid",
+    title: "Dicoding Indonesia — Belajar Prinsip Pemrograman SOLID",
+    issuer: "Dicoding Indonesia",
+    image: "/sertif/dicoding/dicoding-solid-preview.png",
+    pdfUrl: "/sertif/dicoding/dicoding-solid.pdf",
+    credentialUrl: "https://www.dicoding.com/certificates/MEPJLO5NWZ3V"
+  }
+];
 
 export const getCertificatesData = (lang = 'en') => {
   return rawCertificatesData.map((cert) => ({

@@ -25,67 +25,67 @@ export default function CertificatesSection({ onOpenLightbox }) {
         ) : (
           <div className="certificates-grid">
             {certificates.map((cert) => {
-              const isPdf = Boolean(cert.image && cert.image.toLowerCase().endsWith('.pdf'));
+              const previewSrc = cert.image;
+              const pdfHref = cert.pdfUrl || (previewSrc && previewSrc.toLowerCase().endsWith('.pdf') ? previewSrc : null);
+              const credentialHref = cert.credentialUrl || pdfHref;
+              const isImagePreview = Boolean(previewSrc && !previewSrc.toLowerCase().endsWith('.pdf'));
 
               return (
                 <article key={cert.id} className="certificate-card">
-                  {cert.image && (
-                    isPdf ? (
-                      <a
-                        href={cert.image}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="certificate-pdf-link"
-                      >
-                        <FileText size={18} />
-                        <span>{t('certificates.openPdf')}</span>
-                        <ExternalLink size={14} />
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        className="certificate-preview-btn"
-                        onClick={() => onOpenLightbox && onOpenLightbox(cert, [cert.image], 0)}
-                        aria-label={`${cert.title} — ${t('certificates.previewCertificate')}`}
-                      >
-                        <img
-                          src={cert.image}
-                          alt={cert.title}
-                          loading="lazy"
-                        />
-                      </button>
-                    )
-                  )}
+                  {isImagePreview ? (
+                    <button
+                      type="button"
+                      className="certificate-preview-btn"
+                      onClick={() => onOpenLightbox && onOpenLightbox(cert, [previewSrc], 0)}
+                      aria-label={`${cert.issuer} — ${t('certificates.previewCertificate')}`}
+                    >
+                      <img
+                        src={previewSrc}
+                        alt={cert.title || cert.issuer}
+                        loading="lazy"
+                      />
+                    </button>
+                  ) : pdfHref ? (
+                    <a
+                      href={pdfHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="certificate-pdf-link"
+                    >
+                      <FileText size={18} />
+                      <span>{t('certificates.openPdf')}</span>
+                      <ExternalLink size={14} />
+                    </a>
+                  ) : null}
 
                   <div className="certificate-body">
-                    <div className="certificate-meta">
-                      <span className="certificate-issuer">{cert.issuer}</span>
-                      {cert.issueDate && (
-                        <span className="certificate-date">
-                          {t('certificates.issuedLabel')} {cert.issueDate}
-                        </span>
-                      )}
-                    </div>
+                    <span className="certificate-issuer">{cert.issuer}</span>
 
-                    <h3 className="certificate-title">{cert.title}</h3>
+                    {(pdfHref || credentialHref) && (
+                      <div className="certificate-actions">
+                        {pdfHref && (
+                          <a
+                            href={pdfHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="certificate-action-link certificate-action-secondary"
+                          >
+                            <FileText size={14} />
+                            <span>{t('certificates.openPdf')}</span>
+                          </a>
+                        )}
 
-                    {cert.credentialId && (
-                      <p className="certificate-cred-id">
-                        {t('certificates.credentialIdLabel')}: {cert.credentialId}
-                      </p>
-                    )}
-
-                    {cert.credentialUrl && (
-                      <div className="certificate-footer">
-                        <a
-                          href={cert.credentialUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="certificate-verify-link"
-                        >
-                          <span>{t('certificates.verifyCredential')}</span>
-                          <ExternalLink size={14} />
-                        </a>
+                        {credentialHref && (
+                          <a
+                            href={credentialHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="certificate-action-link"
+                          >
+                            <span>{t('certificates.verifyCredential')}</span>
+                            <ExternalLink size={14} />
+                          </a>
+                        )}
                       </div>
                     )}
                   </div>
