@@ -1,85 +1,110 @@
-import React, { useState } from 'react';
-import { Terminal, Menu, X, Sun, Moon } from 'lucide-react';
-import { personalData } from '../data/portfolioData';
+import React, { useState, useEffect } from 'react';
+import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
-export default function Navbar({ theme, onToggleTheme, onBrandClick }) {
+export default function Navbar({ theme, onToggleTheme, isCaseStudyOpen, onNavigateSection }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { lang, toggleLang, t } = useLanguage();
 
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
-  const closeMenu = () => {
+  const navItems = [
+    { id: 'about', label: t('nav.about') },
+    { id: 'projects', label: t('nav.projects') },
+    { id: 'experience', label: t('nav.experience') },
+    { id: 'certificates', label: t('nav.certificates') },
+    { id: 'contact', label: t('nav.contact') }
+  ];
+
+  const handleLinkClick = (e, id) => {
     setMobileMenuOpen(false);
+    if (isCaseStudyOpen && onNavigateSection) {
+      e.preventDefault();
+      onNavigateSection(id);
+    }
   };
 
   return (
     <header className="navbar">
       <div className="site-container navbar-container">
-        {/* Brand Moniker */}
-        <a href="#about" className="nav-brand" onClick={(e) => { closeMenu(); if (onBrandClick) onBrandClick(e); }}>
-          <div className="nav-brand-icon">
-            <Terminal size={18} />
-          </div>
-          <span>{personalData.handle}</span>
+        <a
+          href="#about"
+          className="nav-brand"
+          onClick={(e) => handleLinkClick(e, 'about')}
+        >
+          <span>Abghi Fareihan</span>
+          <span className="nav-brand-dot" aria-hidden="true">.</span>
         </a>
 
-        {/* Desktop Nav Links */}
-        <nav>
+        <nav aria-label="Primary navigation">
           <ul className="nav-links">
-            <li><a href="#about" className="nav-link">{t('nav.about')}</a></li>
-            <li><a href="#projects" className="nav-link">{t('nav.projects')}</a></li>
-            <li><a href="#experience" className="nav-link">{t('nav.experience')}</a></li>
-            <li><a href="#contact" className="nav-link">{t('nav.contact')}</a></li>
+            {navItems.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  className="nav-link"
+                  onClick={(e) => handleLinkClick(e, item.id)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
 
-        {/* Status Pill, Theme Toggle, Language Toggle, & Action */}
         <div className="nav-actions">
-          {/* Language Toggle EN / ID */}
           <button
             type="button"
-            className="icon-btn lang-toggle-btn"
+            className="nav-control-btn lang-toggle-btn"
             onClick={toggleLang}
             title={lang === 'en' ? t('nav.switchToId') : t('nav.switchToEn')}
             aria-label="Toggle language between English and Indonesian"
           >
-            <span className="lang-toggle-text">{lang.toUpperCase()}</span>
+            <span>{lang.toUpperCase()}</span>
           </button>
 
-          {/* Dark / Light Theme Toggle */}
           <button
             type="button"
-            className="icon-btn theme-toggle-btn"
+            className="nav-control-btn theme-toggle-btn"
             onClick={onToggleTheme}
             title={theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')}
-            aria-label="Toggle theme"
+            aria-label={theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')}
           >
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
-          {/* Mobile Hamburger Toggle */}
-          <button 
-            className="nav-mobile-toggle" 
-            onClick={toggleMobileMenu}
+          <button
+            type="button"
+            className="nav-mobile-toggle"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
             aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Nav Dropdown */}
       {mobileMenuOpen && (
         <div className="mobile-nav-menu">
-          <a href="#about" className="nav-link" onClick={closeMenu}>{t('nav.about')}</a>
-          <a href="#projects" className="nav-link" onClick={closeMenu}>{t('nav.projects')}</a>
-          <a href="#experience" className="nav-link" onClick={closeMenu}>{t('nav.experience')}</a>
-          <a href="#contact" className="nav-link" onClick={closeMenu}>{t('nav.contact')}</a>
+          {navItems.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className="nav-link"
+              onClick={(e) => handleLinkClick(e, item.id)}
+            >
+              {item.label}
+            </a>
+          ))}
         </div>
       )}
     </header>
   );
-}
+}

@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ProjectsSection from './components/ProjectsSection';
 import ExperienceSection from './components/ExperienceSection';
+import CertificatesSection from './components/CertificatesSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import SpecsPreviewModal from './components/SpecsPreviewModal';
@@ -13,105 +14,125 @@ import { getProjectsData } from './data/portfolioData';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import './App.css';
 
+function getCaseStudyIdFromHash(hash) {
+  if (hash && hash.startsWith('#case-study/')) {
+    return hash.replace('#case-study/', '');
+  }
+  return null;
+}
+
 function PortfolioApp() {
   const { lang } = useLanguage();
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('theme') || 'dark';
   });
 
-  const [activeCaseStudyId, setActiveCaseStudyId] = useState(null);
+  const [hash, setHash] = useState(() => window.location.hash);
   const [specsModalProjectId, setSpecsModalProjectId] = useState(null);
   const [lightboxConfig, setLightboxConfig] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+  const toastTimerRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0b0f17' : '#fafaf9');
+    }
   }, [theme]);
 
-  // Retrieve current localized projects array
-  const currentProjects = getProjectsData(lang);
-  const activeCaseStudy = activeCaseStudyId 
-    ? currentProjects.find((p) => p.id === activeCaseStudyId) 
-    : null;
-  const specsModalProject = specsModalProjectId 
-    ? currentProjects.find((p) => p.id === specsModalProjectId) 
-    : null;
-
-  // Handle URL hash changes (e.g. #case-study/quickbite-ecosystem)
-  const syncHashToState = useCallback(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith('#case-study/')) {
-      const pid = hash.replace('#case-study/', '');
-      const found = currentProjects.find((p) => p.id === pid);
-      if (found) {
-        setActiveCaseStudyId(found.id);
-        setSpecsModalProjectId(null);
-        return;
-      }
-    }
-    setActiveCaseStudyId(null);
-  }, [currentProjects]);
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
-    syncHashToState();
-    window.addEventListener('hashchange', syncHashToState);
-    return () => window.removeEventListener('hashchange', syncHashToState);
-  }, [syncHashToState]);
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const currentProjects = useMemo(() => getProjectsData(lang), [lang]);
+  const caseStudyId = getCaseStudyIdFromHash(hash);
+  const activeCaseStudy = caseStudyId
+    ? currentProjects.find((p) => p.id === caseStudyId) || null
+    : null;
+  const specsModalProject = specsModalProjectId
+    ? currentProjects.find((p) => p.id === specsModalProjectId) || null
+    : null;
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   const showToast = (message) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(message);
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
     }, 3200);
   };
 
   const handleOpenCaseStudy = (project) => {
     setSpecsModalProjectId(null);
-    setActiveCaseStudyId(project.id);
-    window.location.hash = `case-study/${project.id}`;
+    const nextHash = `#case-study/${project.id}`;
+    window.location.hash = nextHash;
+    setHash(nextHash);
   };
 
-  const handleBackToProjects = () => {
-    setActiveCaseStudyId(null);
-    window.history.pushState(null, '', window.location.pathname + '#projects');
-    const elem = document.getElementById('projects');
-    if (elem) {
-      elem.scrollIntoView({ behavior: 'smooth' });
-    }
+  const handleNavigateSection = (sectionId = 'projects') => {
+    const targetHash = `#${sectionId}`;
+    window.history.pushState(null, '', `${window.location.pathname}${targetHash}`);
+    setHash(targetHash);
+    requestAnimationFrame(() => {
+      const elem = document.getElementById(sectionId);
+      if (elem) {
+        elem.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
   };
 
   return (
     <div className="portfolio-app">
-      <Navbar 
-        theme={theme} 
-        onToggleTheme={toggleTheme} 
-        onBrandClick={() => {
-          if (activeCaseStudy) {
-            handleBackToProjects();
-          }
-        }}
+      <Navbar
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        isCaseStudyOpen={Boolean(activeCaseStudy)}
+        onNavigateSection={handleNavigateSection}
       />
 
       <main>
         {activeCaseStudy ? (
-          <CaseStudyPage 
+          <CaseStudyPage
             project={activeCaseStudy}
-            onBack={handleBackToProjects}
-            onOpenLightbox={(proj, idx) => setLightboxConfig({ project: proj, initialIndex: idx })}
+            onBack={() => handleNavigateSection('projects')}
+            onOpenLightbox={(proj, idx) =>
+              setLightboxConfig({
+                images: proj.screenshots || [],
+                title: proj.title,
+                initialIndex: idx
+              })
+            }
           />
         ) : (
           <>
             <Hero onShowToast={showToast} />
-            <ProjectsSection 
+            <ProjectsSection
               onOpenSpecs={(p) => setSpecsModalProjectId(p.id)}
               onOpenCaseStudy={handleOpenCaseStudy}
             />
             <ExperienceSection />
+            <CertificatesSection
+              onOpenLightbox={(cert, images, idx = 0) =>
+                setLightboxConfig({
+                  images,
+                  title: cert.title,
+                  initialIndex: idx
+                })
+              }
+            />
             <ContactSection onShowToast={showToast} />
           </>
         )}
@@ -119,28 +140,27 @@ function PortfolioApp() {
 
       <Footer />
 
-      {/* QUICK SPECS PREVIEW MODAL (GAMBAR 2) */}
       {specsModalProject && (
-        <SpecsPreviewModal 
+        <SpecsPreviewModal
           project={specsModalProject}
           onClose={() => setSpecsModalProjectId(null)}
           onOpenCaseStudy={handleOpenCaseStudy}
         />
       )}
 
-      {/* FULLSCREEN HD LIGHTBOX WITH ZOOM, PAN, AND SWIPE */}
       {lightboxConfig && (
-        <FullscreenLightbox 
-          project={lightboxConfig.project}
+        <FullscreenLightbox
+          key={`${lightboxConfig.title}-${lightboxConfig.initialIndex}`}
+          images={lightboxConfig.images}
+          title={lightboxConfig.title}
           initialIndex={lightboxConfig.initialIndex}
           onClose={() => setLightboxConfig(null)}
         />
       )}
 
-      {/* TOAST NOTIFICATION */}
       {toastMessage && (
         <div className="toast-notice" role="status" aria-live="polite">
-          <CheckCircle2 size={18} color="#38bdf8" />
+          <CheckCircle2 size={16} color="var(--accent)" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -155,4 +175,3 @@ export default function App() {
     </LanguageProvider>
   );
 }
-

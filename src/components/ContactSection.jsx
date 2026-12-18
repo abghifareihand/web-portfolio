@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
-import { 
-  Mail, 
-  Copy, 
-  Check, 
-  MessageSquare,
+import {
+  Mail,
+  Copy,
+  Check,
   ExternalLink,
-  ArrowRight,
-  UserCheck
+  ArrowRight
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './TechIcons';
 import { getPersonalData } from '../data/portfolioData';
@@ -33,15 +31,17 @@ export default function ContactSection({ onShowToast }) {
   };
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value
-    });
+    }));
   };
 
   const buildSubject = () => {
     return encodeURIComponent(
-      formData.name ? `[Portfolio Inquiry] From ${formData.name}` : `[Portfolio Inquiry] Collaboration / Opportunity`
+      formData.name
+        ? `[Portfolio Inquiry] From ${formData.name}`
+        : '[Portfolio Inquiry] Collaboration / Opportunity'
     );
   };
 
@@ -50,19 +50,21 @@ export default function ContactSection({ onShowToast }) {
     const nameLabel = lang === 'id' ? 'Nama:' : 'Name:';
     const emailLabel = 'Email:';
     const msgLabel = lang === 'id' ? 'Pesan:' : 'Message:';
-    const defaultMsg = lang === 'id' 
-      ? 'Saya melihat portofolio mobile developer Anda dan tertarik untuk berdiskusi.' 
-      : 'I came across your mobile developer portfolio and would like to connect.';
+    const defaultMsg =
+      lang === 'id'
+        ? 'Saya melihat portofolio mobile developer Anda dan tertarik untuk berdiskusi.'
+        : 'I came across your mobile developer portfolio and would like to connect.';
 
     const lines = [
       greeting,
-      ``,
+      '',
       formData.name ? `${nameLabel} ${formData.name}` : '',
       formData.email ? `${emailLabel} ${formData.email}` : '',
-      ``,
+      '',
       msgLabel,
       formData.message || defaultMsg
-    ].filter(line => line !== null);
+    ].filter((line) => line !== null);
+
     return encodeURIComponent(lines.join('\n'));
   };
 
@@ -94,195 +96,116 @@ export default function ContactSection({ onShowToast }) {
   return (
     <section id="contact" className="section-wrapper">
       <div className="site-container">
-        {/* Section Header */}
         <div className="section-header">
-          <div className="section-tag">
-            <MessageSquare size={14} />
-            <span>{t('contact.tag')}</span>
-          </div>
           <h2 className="section-title">{t('contact.title')}</h2>
-          <p className="section-desc">
-            {t('contact.desc')}
-          </p>
         </div>
 
-        <div className="contact-container">
-          {/* Left Column: 2 Stacked Cards (Profile Lead Card + Direct Channels Card) */}
-          <div className="contact-left-col">
-            {/* Top Card: Direct Technical Lead Profile Card (Gambar 2) */}
-            <div className="contact-lead-card">
-              <div className="lead-card-header">
-                <div className="lead-avatar-badge">
-                  <span>AF</span>
-                </div>
-                <div className="lead-meta-info">
-                  <div className="lead-category-tag">
-                    <UserCheck size={14} />
-                    <span>MOBILE DEVELOPER</span>
-                  </div>
-                  <h3 className="lead-name-title">
-                    {personalData.name}
-                  </h3>
-                </div>
-              </div>
+        <div className="contact-layout">
+          <div>
+            <h3 className="contact-channels-heading">{t('contact.directChannels')}</h3>
 
-              <p className="lead-summary-text">
-                {lang === 'id' 
-                  ? 'Mobile Developer dengan 2+ tahun pengalaman menghadirkan solusi klien end-to-end, berfokus pada aplikasi mobile Flutter dan ekosistem backend terintegrasi.'
-                  : 'Mobile Developer with 2+ years of experience delivering end-to-end client solutions, specializing in Flutter mobile applications and integrated backend ecosystems.'}
-              </p>
-
-              <div className="lead-card-footer">
-                <div className="lead-status-indicator">
-                  <span className="status-dot"></span>
-                  <span>{personalData.availability}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Card: Direct Contact Channels */}
-            <div className="contact-channels-card">
-              <div className="contact-channels-header">
-                {t('contact.directChannels')}
-              </div>
-
-              <div className="contact-channel-list">
-                {/* Channel 1: Email Dispatch (Click to Copy) */}
-                <div 
-                  className="contact-channel-row"
-                  onClick={handleCopyEmail}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleCopyEmail();
-                    }
-                  }}
-                  title={t('contact.copyEmail')}
-                >
-                  <div className="channel-icon-box channel-icon-email">
-                    <Mail size={18} />
-                  </div>
-                  <div className="channel-text-content">
+            <div className="contact-channel-list">
+              <button
+                type="button"
+                className="contact-channel-row"
+                onClick={handleCopyEmail}
+                title={copied ? t('contact.copied') : t('contact.copyEmail')}
+              >
+                <span className="contact-channel-left">
+                  <Mail size={18} className="channel-icon" />
+                  <span className="channel-text-content">
                     <span className="channel-category-label">{t('contact.emailDispatch')}</span>
                     <span className="channel-value-text">{personalData.email}</span>
-                  </div>
-                  <button 
-                    type="button" 
-                    className="channel-action-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCopyEmail();
-                    }}
-                    title={copied ? t('contact.copied') : t('contact.copyEmail')}
-                    aria-label="Copy email address"
-                  >
-                    {copied ? (
-                      <Check size={17} className="channel-check-icon" />
-                    ) : (
-                      <Copy size={17} className="channel-copy-icon" />
-                    )}
-                  </button>
-                </div>
+                  </span>
+                </span>
+                {copied ? (
+                  <Check size={16} className="channel-check-icon" />
+                ) : (
+                  <Copy size={16} className="channel-trailing-icon" />
+                )}
+              </button>
 
-                {/* Channel 2: LinkedIn Profile (Arrow link) */}
-                <a 
-                  href={personalData.linkedin} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="contact-channel-row"
-                  title={t('contact.openLinkedin')}
-                >
-                  <div className="channel-icon-box channel-icon-linkedin">
-                    <LinkedinIcon size={18} />
-                  </div>
-                  <div className="channel-text-content">
+              <a
+                href={personalData.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-channel-row"
+                title={t('contact.openLinkedin')}
+              >
+                <span className="contact-channel-left">
+                  <LinkedinIcon size={18} className="channel-icon" />
+                  <span className="channel-text-content">
                     <span className="channel-category-label">
                       {lang === 'id' ? 'JARINGAN PROFESIONAL' : 'PROFESSIONAL NETWORK'}
                     </span>
                     <span className="channel-value-text">linkedin.com/in/abghifareihand</span>
-                  </div>
-                  <div className="channel-action-btn">
-                    <ArrowRight size={17} className="channel-arrow-icon" />
-                  </div>
-                </a>
+                  </span>
+                </span>
+                <ArrowRight size={16} className="channel-trailing-icon" />
+              </a>
 
-                {/* Channel 3: GitHub Repository (Arrow link) */}
-                <a 
-                  href={personalData.github} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="contact-channel-row"
-                  title={t('contact.openGithub')}
-                >
-                  <div className="channel-icon-box channel-icon-github">
-                    <GithubIcon size={18} />
-                  </div>
-                  <div className="channel-text-content">
+              <a
+                href={personalData.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-channel-row"
+                title={t('contact.openGithub')}
+              >
+                <span className="contact-channel-left">
+                  <GithubIcon size={18} className="channel-icon" />
+                  <span className="channel-text-content">
                     <span className="channel-category-label">
                       {lang === 'id' ? 'REPOSITORI KODE' : 'CODE REPOSITORY'}
                     </span>
                     <span className="channel-value-text">github.com/abghifareihand</span>
-                  </div>
-                  <div className="channel-action-btn">
-                    <ArrowRight size={17} className="channel-arrow-icon" />
-                  </div>
-                </a>
-              </div>
+                  </span>
+                </span>
+                <ArrowRight size={16} className="channel-trailing-icon" />
+              </a>
             </div>
           </div>
 
-          {/* Right Column: Interactive Message Form */}
-          <div className="contact-form-card">
-            <h3 style={{ fontSize: '1.25rem', marginBottom: '8px' }}>
-              {t('contact.sendViaGmail')}
-            </h3>
-
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: '20px' }}>
-              {t('contact.formSubtitle')}
-            </p>
+          <div className="contact-form-panel">
+            <h3 className="contact-form-title">{t('contact.sendViaGmail')}</h3>
+            <p className="contact-form-subtitle">{t('contact.formSubtitle')}</p>
 
             {redirected ? (
-              <div style={{
-                background: 'rgba(56, 189, 248, 0.08)',
-                border: '1px solid rgba(56, 189, 248, 0.25)',
-                borderRadius: 'var(--radius-md)',
-                padding: '24px',
-                textAlign: 'center'
-              }}>
-                <Check size={36} color="#10b981" style={{ marginBottom: '12px' }} />
-                <h4 style={{ color: 'var(--text-primary)', fontSize: '1.1rem', marginBottom: '6px' }}>
+              <div className="contact-redirect-box">
+                <Check size={28} color="var(--status-ok)" style={{ marginBottom: '10px' }} />
+                <h4 style={{ fontSize: '1.05rem', marginBottom: '6px' }}>
                   {lang === 'id' ? 'Jendela Compose Gmail Dibuka!' : 'Gmail Compose Window Triggered!'}
                 </h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '16px' }}>
-                  {lang === 'id' 
-                    ? <>Draf pesan telah disiapkan untuk <strong style={{ color: 'var(--text-primary)' }}>{personalData.email}</strong>. Jika browser Anda memblokir popup, silakan klik tombol di bawah:</>
-                    : <>Your draft has been prepared for <strong style={{ color: 'var(--text-primary)' }}>{personalData.email}</strong>. If your browser blocked popups, click below:</>}
+                <p style={{ fontSize: '0.9rem' }}>
+                  {lang === 'id' ? (
+                    <>
+                      Draf pesan telah disiapkan untuk{' '}
+                      <strong style={{ color: 'var(--text-primary)' }}>{personalData.email}</strong>.
+                      Jika browser Anda memblokir popup, klik tombol di bawah:
+                    </>
+                  ) : (
+                    <>
+                      Your draft has been prepared for{' '}
+                      <strong style={{ color: 'var(--text-primary)' }}>{personalData.email}</strong>.
+                      If your browser blocked popups, click below:
+                    </>
+                  )}
                 </p>
-                <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '16px' }}>
-                  <button 
-                    type="button" 
-                    className="btn btn-primary btn-sm"
-                    onClick={openGmail}
-                  >
+
+                <div className="contact-redirect-actions">
+                  <button type="button" className="btn btn-primary btn-sm" onClick={openGmail}>
                     <ExternalLink size={14} />
                     <span>{lang === 'id' ? 'Buka di Gmail Web' : 'Open in Gmail Web'}</span>
                   </button>
-                  <button 
-                    type="button" 
-                    className="btn btn-secondary btn-sm"
-                    onClick={openMailto}
-                  >
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={openMailto}>
                     <Mail size={14} />
                     <span>{lang === 'id' ? 'Buka Aplikasi Mail' : 'Open Mail App (mailto)'}</span>
                   </button>
                 </div>
-                <button 
-                  type="button" 
-                  className="btn btn-ghost btn-sm" 
+
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
                   onClick={() => setRedirected(false)}
-                  style={{ fontSize: '0.82rem' }}
                 >
                   {lang === 'id' ? 'Edit Pesan & Kirim Ulang' : 'Edit Message & Send Again'}
                 </button>
@@ -290,7 +213,9 @@ export default function ContactSection({ onShowToast }) {
             ) : (
               <form onSubmit={handleSubmit}>
                 <div className="form-group">
-                  <label className="form-label" htmlFor="contact-name">{t('contact.fullName')}</label>
+                  <label className="form-label" htmlFor="contact-name">
+                    {t('contact.fullName')}
+                  </label>
                   <input
                     id="contact-name"
                     name="name"
@@ -304,7 +229,9 @@ export default function ContactSection({ onShowToast }) {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" htmlFor="contact-email">{t('contact.emailAddress')}</label>
+                  <label className="form-label" htmlFor="contact-email">
+                    {t('contact.emailAddress')}
+                  </label>
                   <input
                     id="contact-email"
                     name="email"
@@ -318,7 +245,9 @@ export default function ContactSection({ onShowToast }) {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" htmlFor="contact-message">{t('contact.messageDetails')}</label>
+                  <label className="form-label" htmlFor="contact-message">
+                    {t('contact.messageDetails')}
+                  </label>
                   <textarea
                     id="contact-message"
                     name="message"
@@ -328,16 +257,16 @@ export default function ContactSection({ onShowToast }) {
                     onChange={handleChange}
                     className="form-textarea"
                     rows={4}
-                  ></textarea>
+                  />
                 </div>
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="btn btn-primary"
-                  style={{ width: '100%', justifyContent: 'center', marginTop: '6px' }}
+                  style={{ width: '100%' }}
                 >
                   <span>{t('contact.btnSend')}</span>
-                  <ExternalLink size={16} />
+                  <ExternalLink size={15} />
                 </button>
               </form>
             )}
@@ -347,4 +276,3 @@ export default function ContactSection({ onShowToast }) {
     </section>
   );
 }
-

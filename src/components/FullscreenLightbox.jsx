@@ -8,18 +8,23 @@ import {
   RotateCcw
 } from 'lucide-react';
 
-export default function FullscreenLightbox({ project, initialIndex = 0, onClose }) {
-  const screenshots = project?.screenshots || [];
+export default function FullscreenLightbox({
+  images: imagesProp,
+  project,
+  title,
+  initialIndex = 0,
+  onClose
+}) {
+  const screenshots = imagesProp || project?.screenshots || [];
+  const label = title || project?.title || 'Preview';
   const [activeIdx, setActiveIdx] = useState(initialIndex || 0);
 
-  // Zoom & Pan states
   const [zoomLevel, setZoomLevel] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
   const panStartRef = useRef({ x: 0, y: 0 });
 
-  // Touch Swipe states
   const [swipeOffset, setSwipeOffset] = useState(0);
   const touchStartRef = useRef({ x: 0, y: 0, time: 0 });
   const lastTapRef = useRef(0);
@@ -34,9 +39,12 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
   }, []);
 
   useEffect(() => {
-    setActiveIdx(initialIndex || 0);
-    resetZoomAndPan();
-  }, [initialIndex, project, resetZoomAndPan]);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
 
   const nextImage = useCallback((e) => {
     if (e) e.stopPropagation();
@@ -50,14 +58,13 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
     setActiveIdx((prev) => (prev - 1 + screenshots.length) % screenshots.length);
   }, [screenshots.length, resetZoomAndPan]);
 
-  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         onClose();
-      } else if (e.key === 'ArrowRight' && zoomLevel === 1) {
+      } else if (e.key === 'ArrowRight' && zoomLevel === 1 && screenshots.length > 1) {
         nextImage();
-      } else if (e.key === 'ArrowLeft' && zoomLevel === 1) {
+      } else if (e.key === 'ArrowLeft' && zoomLevel === 1 && screenshots.length > 1) {
         prevImage();
       } else if (e.key === '+' || e.key === '=') {
         setZoomLevel((prev) => Math.min(prev + 0.5, 2.5));
@@ -69,7 +76,7 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, zoomLevel, nextImage, prevImage, resetZoomAndPan]);
+  }, [onClose, zoomLevel, screenshots.length, nextImage, prevImage, resetZoomAndPan]);
 
   const toggleDoubleTapZoom = () => {
     if (zoomLevel > 1) {
@@ -117,8 +124,7 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
     if (e.touches.length === 2 && pinchStartDistRef.current) {
       const currentDist = getTouchDistance(e.touches);
       const ratio = currentDist / pinchStartDistRef.current;
-      let newZoom = initialPinchZoomRef.current * ratio;
-      newZoom = Math.min(Math.max(newZoom, 1), 2.8);
+      const newZoom = Math.min(Math.max(initialPinchZoomRef.current * ratio, 1), 2.8);
       setZoomLevel(newZoom);
       if (newZoom === 1) setPan({ x: 0, y: 0 });
       return;
@@ -134,13 +140,12 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
         const moveY = touch.clientY - dragStartRef.current.y;
         const maxPanX = (zoomLevel - 1) * 240;
         const maxPanY = (zoomLevel - 1) * 240;
-        const newX = Math.min(Math.max(panStartRef.current.x + moveX, -maxPanX), maxPanX);
-        const newY = Math.min(Math.max(panStartRef.current.y + moveY, -maxPanY), maxPanY);
-        setPan({ x: newX, y: newY });
-      } else {
-        if (Math.abs(deltaX) > Math.abs(deltaY)) {
-          setSwipeOffset(deltaX);
-        }
+        setPan({
+          x: Math.min(Math.max(panStartRef.current.x + moveX, -maxPanX), maxPanX),
+          y: Math.min(Math.max(panStartRef.current.y + moveY, -maxPanY), maxPanY)
+        });
+      } else if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        setSwipeOffset(deltaX);
       }
     }
   };
@@ -174,9 +179,10 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
       const moveY = e.clientY - dragStartRef.current.y;
       const maxPanX = (zoomLevel - 1) * 280;
       const maxPanY = (zoomLevel - 1) * 280;
-      const newX = Math.min(Math.max(panStartRef.current.x + moveX, -maxPanX), maxPanX);
-      const newY = Math.min(Math.max(panStartRef.current.y + moveY, -maxPanY), maxPanY);
-      setPan({ x: newX, y: newY });
+      setPan({
+        x: Math.min(Math.max(panStartRef.current.x + moveX, -maxPanX), maxPanX),
+        y: Math.min(Math.max(panStartRef.current.y + moveY, -maxPanY), maxPanY)
+      });
     }
   };
 
@@ -184,13 +190,11 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
     setIsDragging(false);
   };
 
-  if (!project || screenshots.length === 0) return null;
+  if (screenshots.length === 0) return null;
 
   return (
-    <div className="pro-lightbox-overlay">
-      {/* 1. TOP TOOLBAR - DEDICATED, SEPARATE, NO OVERLAPPING TITLE */}
+    <div className="pro-lightbox-overlay" role="dialog" aria-modal="true" aria-label={label}>
       <header className="pro-lightbox-header" onClick={(e) => e.stopPropagation()}>
-        {/* Left: Navigation and Counter */}
         <div className="pro-lightbox-nav-cluster">
           {screenshots.length > 1 && (
             <div className="pro-nav-buttons">
@@ -201,7 +205,7 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
                 title="Previous (Left Arrow)"
                 aria-label="Previous image"
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={17} />
               </button>
               <button
                 type="button"
@@ -210,7 +214,7 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
                 title="Next (Right Arrow)"
                 aria-label="Next image"
               >
-                <ChevronRight size={18} />
+                <ChevronRight size={17} />
               </button>
             </div>
           )}
@@ -219,7 +223,6 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
           </span>
         </div>
 
-        {/* Center: Zoom Controls */}
         <div className="pro-zoom-dock">
           <button
             type="button"
@@ -227,6 +230,7 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
             onClick={() => setZoomLevel((p) => Math.max(p - 0.5, 1))}
             disabled={zoomLevel <= 1}
             title="Zoom Out (-)"
+            aria-label="Zoom out"
           >
             <ZoomOut size={15} />
           </button>
@@ -236,6 +240,7 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
             className={`pro-zoom-btn pro-zoom-reset ${zoomLevel > 1 ? 'is-active' : ''}`}
             onClick={resetZoomAndPan}
             title="Reset Zoom"
+            aria-label="Reset zoom"
           >
             {zoomLevel > 1 ? (
               <>
@@ -253,24 +258,24 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
             onClick={() => setZoomLevel((p) => Math.min(p + 0.5, 2.5))}
             disabled={zoomLevel >= 2.5}
             title="Zoom In (+)"
+            aria-label="Zoom in"
           >
             <ZoomIn size={15} />
           </button>
         </div>
 
-        {/* Right: Close Button */}
         <button
           type="button"
           className="pro-close-pill"
           onClick={onClose}
           title="Close (Esc)"
+          aria-label="Close fullscreen preview"
         >
-          <X size={17} />
+          <X size={16} />
           <span>Close</span>
         </button>
       </header>
 
-      {/* 2. MAIN VIEWPORT - DEDICATED STAGE, NO FORCED ASPECT RATIO */}
       <main
         className="pro-lightbox-stage"
         onTouchStart={handleTouchStart}
@@ -294,14 +299,13 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
         >
           <img
             src={screenshots[activeIdx]}
-            alt={`Screenshot ${activeIdx + 1}`}
+            alt={`${label} ${activeIdx + 1}`}
             className="pro-screenshot-display"
             draggable={false}
           />
         </div>
       </main>
 
-      {/* 3. BOTTOM THUMBNAILS STRIP */}
       {screenshots.length > 1 && (
         <footer className="pro-lightbox-footer" onClick={(e) => e.stopPropagation()}>
           <div className="pro-thumbnails-strip">
@@ -311,9 +315,9 @@ export default function FullscreenLightbox({ project, initialIndex = 0, onClose 
                 type="button"
                 className={`pro-thumb-card ${activeIdx === idx ? 'active' : ''}`}
                 onClick={() => { setActiveIdx(idx); resetZoomAndPan(); }}
-                title={`Screenshot ${idx + 1}`}
+                aria-label={`View image ${idx + 1}`}
               >
-                <img src={imgUrl} alt={`Thumb ${idx + 1}`} />
+                <img src={imgUrl} alt={`Thumbnail ${idx + 1}`} />
               </button>
             ))}
           </div>

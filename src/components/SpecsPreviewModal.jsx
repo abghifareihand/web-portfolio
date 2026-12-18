@@ -6,7 +6,6 @@ import { useLanguage } from '../context/LanguageContext';
 export default function SpecsPreviewModal({ project, onClose, onOpenCaseStudy }) {
   const { t } = useLanguage();
 
-  // Close on ESC and lock body scroll
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -25,92 +24,88 @@ export default function SpecsPreviewModal({ project, onClose, onOpenCaseStudy })
   if (!project) return null;
 
   const highlights = project.highlights || project.architecturePoints || [];
+  const hasPublicGithub = Boolean(project.github && project.github !== '#');
 
   return (
-    <div className="specs-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+    <div
+      className="specs-modal-backdrop"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="specs-modal-title"
+    >
       <div className="specs-modal-content" onClick={(e) => e.stopPropagation()}>
-        {/* Close Button Top Right */}
-        <button 
-          type="button" 
-          className="specs-modal-close-btn" 
+        <button
+          type="button"
+          className="specs-modal-close-btn"
           onClick={onClose}
           aria-label="Close dialog"
         >
-          <X size={18} />
+          <X size={17} />
         </button>
 
-        {/* Modal Header */}
         <div className="specs-modal-header">
-          <div className="specs-badge-row">
-            <span className="card-badge-category">{project.categoryLabel}</span>
-            <span className="specs-header-year">{project.year}</span>
+          <div className="specs-meta-line">
+            <span className="specs-meta-cat">{project.categoryLabel}</span>
+            <span>&bull;</span>
+            <span>{project.year}</span>
           </div>
-          <h2 className="specs-modal-title">{project.title}</h2>
+          <h2 id="specs-modal-title" className="specs-modal-title">
+            {project.title}
+          </h2>
         </div>
 
-        {/* SECTION 1: PROJECT SUMMARY & OVERVIEW */}
         <div className="specs-section">
           <h3 className="specs-section-label">{t('specsModal.summaryOverview')}</h3>
           <p className="specs-summary-text">{project.summary}</p>
         </div>
 
-        <div className="specs-divider" />
-
-        {/* SECTION 2: KEY ARCHITECTURAL HIGHLIGHTS */}
         <div className="specs-section">
           <h3 className="specs-section-label">{t('specsModal.archHighlights')}</h3>
           <ul className="specs-highlights-list">
             {highlights.map((item, idx) => (
               <li key={idx} className="specs-highlight-item">
-                <CheckCircle2 size={16} className="specs-check-icon" />
+                <CheckCircle2 size={15} className="specs-check-icon" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="specs-divider" />
-
-        {/* SECTION 3: TECHNOLOGY STACK & TAGS */}
         <div className="specs-section">
           <h3 className="specs-section-label">{t('specsModal.techStackTags')}</h3>
           <div className="specs-tags-row">
             {project.tags.map((tag) => (
-              <span key={tag} className="tag-pill">
+              <span key={tag} className="tech-tag">
                 {tag}
               </span>
             ))}
           </div>
         </div>
 
-        {/* Modal Footer */}
         <div className="specs-modal-footer">
-          <div className="specs-footer-actions">
-            {project.github && project.github !== '#' && (
-              <a 
-                href={project.github} 
-                target="_blank" 
-                rel="noreferrer" 
-                className="btn btn-secondary btn-sm specs-github-btn"
-                title="View GitHub Repository"
-              >
-                <GithubIcon size={15} />
-                <span>{t('specsModal.btnGithub')}</span>
-              </a>
-            )}
-
-            <button 
-              type="button" 
-              className="btn btn-primary btn-sm specs-case-study-cta"
-              onClick={() => onOpenCaseStudy(project)}
+          {hasPublicGithub && (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
             >
-              <span>{t('specsModal.btnFullCaseStudy')}</span>
-              <ArrowUpRight size={15} />
-            </button>
-          </div>
+              <GithubIcon size={15} />
+              <span>{t('specsModal.btnGithub')}</span>
+            </a>
+          )}
+
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => onOpenCaseStudy(project)}
+          >
+            <span>{t('specsModal.btnFullCaseStudy')}</span>
+            <ArrowUpRight size={15} />
+          </button>
         </div>
       </div>
     </div>
   );
 }
-

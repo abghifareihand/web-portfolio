@@ -9,6 +9,7 @@ export const translations = {
       about: "About",
       projects: "Projects",
       experience: "Experience",
+      certificates: "Certificates",
       contact: "Contact",
       switchToLight: "Switch to Light Mode",
       switchToDark: "Switch to Dark Mode",
@@ -17,18 +18,20 @@ export const translations = {
     },
     // Hero
     hero: {
-      headlinePart1: "Building Fluid, Scalable &",
-      headlinePart2: "High-Performance Mobile Apps.",
-      greeting: "Hi, I am",
-      role: "Mobile Developer (Flutter)",
+      greetingPrefix: "Hi, I'm ",
+      roleSubtitle: "Mobile Application Developer & Flutter Enthusiast",
+      bio: "Informatics graduate from Universitas Nasional experienced in slicing Figma designs from UI/UX teams into Flutter apps, integrating REST APIs, and working on end-to-end projects.",
       viewResume: "View Resume",
       copiedEmail: "Email copied: ",
       resumeNotLinked: "Resume file not linked yet (set in portfolioData.js)"
     },
+    // Tools Marquee
+    tools: {
+      label: "Tools"
+    },
     // Projects Section
     projects: {
-      tag: "Mobile Engineering & Production",
-      title: "Featured Mobile Applications",
+      title: "Projects",
       desc: "Production-grade cross-platform apps, offline-first systems, and architecture case studies built with Flutter and clean code principles.",
       searchPlaceholder: "Search project by tech, title or tags...",
       showing: "Showing",
@@ -82,16 +85,25 @@ export const translations = {
     },
     // Experience & Education
     experience: {
-      tag: "Career Journey & Background",
-      title: "Work Experience & Education",
-      desc: "Professional mobile engineering track record across production POS apps, offline-first systems, and a formal Computer Science degree.",
-      educationHeading: "Formal Education",
+      title: "Experience",
+      educationHeading: "Education",
       graduated: "Graduated"
+    },
+    // Certificates Section
+    certificates: {
+      title: "Certificates",
+      desc: "Professional certifications and verified technical credentials from issuing organizations.",
+      issuedLabel: "Issued",
+      credentialIdLabel: "Credential ID",
+      verifyCredential: "Verify Credential",
+      previewCertificate: "View Certificate",
+      openPdf: "Open PDF",
+      emptyTitle: "Certificates will be listed here",
+      emptyDesc: "Upload certificate files to public/sertif/ and register their verification links in portfolioData.js."
     },
     // Contact Section
     contact: {
-      tag: "Connect & Collaborate",
-      title: "Let's Connect & Work Together",
+      title: "Contact",
       desc: "Interested in discussing mobile app engineering opportunities, Flutter consulting, or project collaborations? Reach out through the channels below.",
       directChannels: "DIRECT CONTACT CHANNELS",
       emailDispatch: "EMAIL DISPATCH",
@@ -125,6 +137,7 @@ export const translations = {
       about: "Tentang",
       projects: "Proyek",
       experience: "Pengalaman",
+      certificates: "Sertifikat",
       contact: "Kontak",
       switchToLight: "Beralih ke Mode Terang",
       switchToDark: "Beralih ke Mode Gelap",
@@ -133,18 +146,20 @@ export const translations = {
     },
     // Hero
     hero: {
-      headlinePart1: "Membangun Aplikasi Mobile",
-      headlinePart2: "Fluid, Terukur & Berperforma Tinggi.",
-      greeting: "Halo, saya",
-      role: "Mobile Developer (Flutter)",
+      greetingPrefix: "Halo, saya ",
+      roleSubtitle: "Mobile Application Developer & Flutter Enthusiast",
+      bio: "Lulusan Informatika Universitas Nasional yang terbiasa melakukan slicing desain Figma dari tim UI ke aplikasi Flutter, integrasi REST API, serta mengerjakan berbagai proyek end-to-end.",
       viewResume: "Lihat Resume",
       copiedEmail: "Email berhasil disalin: ",
       resumeNotLinked: "File Resume/CV belum ditautkan (atur di portfolioData.js)"
     },
+    // Tools Marquee
+    tools: {
+      label: "Tools"
+    },
     // Projects Section
     projects: {
-      tag: "Rekayasa Perangkat Lunak Mobile",
-      title: "Proyek Aplikasi Mobile Pilihan",
+      title: "Proyek",
       desc: "Aplikasi cross-platform tingkat produksi, sistem offline-first, dan studi kasus arsitektur dibangun dengan Flutter dan prinsip clean code.",
       searchPlaceholder: "Cari proyek berdasarkan teknologi, judul, atau tag...",
       showing: "Menampilkan",
@@ -198,16 +213,25 @@ export const translations = {
     },
     // Experience & Education
     experience: {
-      tag: "Perjalanan Karier & Latar Belakang",
-      title: "Pengalaman Kerja & Pendidikan",
-      desc: "Rekam jejak rekayasa aplikasi mobile di sistem kasir POS produksi, aplikasi offline-first, dan gelar formal Ilmu Komputer.",
-      educationHeading: "Pendidikan Formal",
+      title: "Pengalaman",
+      educationHeading: "Pendidikan",
       graduated: "Lulus"
+    },
+    // Certificates Section
+    certificates: {
+      title: "Sertifikat",
+      desc: "Sertifikasi profesional dan kredensial teknis dengan tautan verifikasi langsung ke penerbit resmi.",
+      issuedLabel: "Diterbitkan",
+      credentialIdLabel: "ID Kredensial",
+      verifyCredential: "Lihat Kredensial",
+      previewCertificate: "Lihat Sertifikat",
+      openPdf: "Buka PDF",
+      emptyTitle: "Daftar sertifikat akan tampil di sini",
+      emptyDesc: "Unggah file sertifikat ke folder public/sertif/ lalu daftarkan tautan verifikasinya di portfolioData.js."
     },
     // Contact Section
     contact: {
-      tag: "Terhubung & Kolaborasi",
-      title: "Mari Terhubung & Bekerja Sama",
+      title: "Kontak",
       desc: "Tertarik mendiskusikan peluang kerja mobile developer, konsultasi Flutter, atau kolaborasi proyek? Hubungi saya melalui saluran di bawah ini.",
       directChannels: "SALURAN KONTAK LANGSUNG",
       emailDispatch: "PENGIRIMAN EMAIL",

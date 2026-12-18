@@ -1065,10 +1065,10 @@ export const projectsData = getProjectsData('en');
 
 const rawExperienceData = [
   {
-    period: "Sep 2024 - Present",
+    period: { en: "Sep 2024 - Dec 2026", id: "Sep 2024 - Des 2026" },
     role: "Mobile Developer",
-    company: "Ignatia",
-    location: "Hybrid",
+    company: "PT Pasti Laba Solusi Teknologi (Ignatia)",
+    location: { en: "Remote", id: "Remote" },
     type: { en: "Fulltime", id: "Penuh Waktu" },
     description: {
       en: "Contributing to core cross-platform mobile development, feature engineering, and hardware integrations for a flagship Point of Sale (POS) application and merchant services.",
@@ -1093,10 +1093,10 @@ const rawExperienceData = [
     stack: ["Flutter", "Dart", "POS Terminal SDK", "Dual-Screen API", "RESTful API", "Bluetooth ESC/POS", "Git", "Postman", "Figma", "Agile Sprints"]
   },
   {
-    period: "Oct 2023 - Present",
+    period: { en: "Oct 2023 - Present", id: "Okt 2023 - Saat Ini" },
     role: { en: "Freelance Mobile / Fullstack Developer", id: "Freelance Mobile / Fullstack Developer" },
     company: { en: "Self-Employed", id: "Mandiri / Freelance" },
-    location: "Remote",
+    location: { en: "Remote", id: "Remote" },
     type: { en: "Project Based", id: "Berbasis Proyek" },
     description: {
       en: "Delivering end-to-end client applications combining Flutter mobile clients, Laravel RESTful APIs, and centralized web admin dashboards.",
@@ -1119,10 +1119,10 @@ const rawExperienceData = [
     stack: ["Flutter", "Dart", "Laravel", "Node.js Basics", "MySQL", "Clean Architecture", "RESTful API", "FCM", "Git"]
   },
   {
-    period: "Nov 2023 - Feb 2024",
+    period: { en: "Nov 2023 - Feb 2024", id: "Nov 2023 - Feb 2024" },
     role: { en: "Mobile Developer Intern", id: "Magang Mobile Developer" },
     company: "Perum Perhutani",
-    location: "Jakarta Selatan",
+    location: { en: "Jakarta Selatan", id: "Jakarta Selatan" },
     type: { en: "Internship", id: "Magang" },
     description: {
       en: "Developed 'Union Getah', a specialized offline-first mobile application for field forest rangers and farmers to record, calculate, and invoice resin harvest yields directly in remote forests.",
@@ -1143,10 +1143,10 @@ const rawExperienceData = [
     stack: ["Flutter", "Dart", "Offline-First Architecture", "Bluetooth ESC/POS Printer", "SQLite / Hive", "REST API"]
   },
   {
-    period: "Aug 2022 - Dec 2022",
+    period: { en: "Aug 2022 - Dec 2022", id: "Agu 2022 - Des 2022" },
     role: { en: "Mobile Development Trainee", id: "Peserta Pelatihan Mobile Development" },
     company: "Alterra Academy",
-    location: "Remote",
+    location: { en: "Remote", id: "Remote" },
     type: { en: "Intensive Bootcamp", id: "Bootcamp Intensif" },
     description: {
       en: "Completed an intensive professional Flutter engineering program mastering Dart fundamentals, OOP, state management, and full application testing.",
@@ -1171,6 +1171,8 @@ const rawExperienceData = [
 export const getExperienceData = (lang = 'en') => {
   return rawExperienceData.map((item) => ({
     ...item,
+    period: typeof item.period === 'object' ? (item.period[lang] || item.period.en) : item.period,
+    location: typeof item.location === 'object' ? (item.location[lang] || item.location.en) : item.location,
     role: typeof item.role === 'object' ? (item.role[lang] || item.role.en) : item.role,
     company: typeof item.company === 'object' ? (item.company[lang] || item.company.en) : item.company,
     type: typeof item.type === 'object' ? (item.type[lang] || item.type.en) : item.type,
@@ -1183,11 +1185,11 @@ export const experienceData = getExperienceData('en');
 
 const rawEducationData = [
   {
-    period: "2019 - 2023",
+    period: { en: "2019 - 2023", id: "2019 - 2023" },
     degree: { en: "Bachelor of Computer Science (S.Kom)", id: "Sarjana Komputer (S.Kom)" },
     institution: "Universitas Nasional",
     major: { en: "Informatics", id: "Informatika" },
-    location: "Jakarta, Indonesia",
+    location: { en: "Jakarta, Indonesia", id: "Jakarta, Indonesia" },
     status: { en: "Graduated in 2023", id: "Lulus tahun 2023" },
     description: {
       en: "Completed undergraduate degree in Informatics with a strong focus on Software Engineering, Object-Oriented Programming (OOP), Algorithms & Data Structures, and Database Management Systems.",
@@ -1215,6 +1217,8 @@ const rawEducationData = [
 export const getEducationData = (lang = 'en') => {
   return rawEducationData.map((edu) => ({
     ...edu,
+    period: typeof edu.period === 'object' ? (edu.period[lang] || edu.period.en) : edu.period,
+    location: typeof edu.location === 'object' ? (edu.location[lang] || edu.location.en) : edu.location,
     degree: typeof edu.degree === 'object' ? (edu.degree[lang] || edu.degree.en) : edu.degree,
     major: typeof edu.major === 'object' ? (edu.major[lang] || edu.major.en) : edu.major,
     status: typeof edu.status === 'object' ? (edu.status[lang] || edu.status.en) : edu.status,
@@ -1224,3 +1228,37 @@ export const getEducationData = (lang = 'en') => {
 };
 
 export const educationData = getEducationData('en');
+
+/**
+ * ============================================================================
+ * CERTIFICATES & CREDENTIALS
+ * Simpan file gambar/PDF sertifikat Anda di folder: public/sertif/
+ * Lalu tambahkan objek sertifikat di array rawCertificatesData di bawah ini.
+ *
+ * Contoh entri:
+ * {
+ *   id: "alterra-flutter",
+ *   title: {
+ *     en: "Flutter Mobile Development Bootcamp",
+ *     id: "Bootcamp Pengembangan Mobile Flutter"
+ *   },
+ *   issuer: "Alterra Academy",
+ *   issueDate: { en: "Dec 2022", id: "Des 2022" },
+ *   credentialId: "CERT-123456", // Opsional, isi null jika tidak ada
+ *   image: "/sertif/alterra-flutter.png", // File di public/sertif/ (.png/.jpg/.webp/.pdf)
+ *   credentialUrl: "https://verified.example.com/cert/123456" // Link verifikasi resmi penerbit
+ * }
+ * ============================================================================
+ */
+const rawCertificatesData = [];
+
+export const getCertificatesData = (lang = 'en') => {
+  return rawCertificatesData.map((cert) => ({
+    ...cert,
+    title: typeof cert.title === 'object' ? (cert.title[lang] || cert.title.en) : cert.title,
+    issuer: typeof cert.issuer === 'object' ? (cert.issuer[lang] || cert.issuer.en) : cert.issuer,
+    issueDate: typeof cert.issueDate === 'object' ? (cert.issueDate[lang] || cert.issueDate.en) : cert.issueDate
+  }));
+};
+
+export const certificatesData = getCertificatesData('en');
